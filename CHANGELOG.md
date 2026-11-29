@@ -1,5 +1,61 @@
 # Changelog
 
+## ister-chart v2.2.7
+
+| Component | Image | Version |
+|---|---|---|
+| server | `ghcr.io/ister-app/server` | 6.1.0 |
+| website | `ghcr.io/ister-app/player` | 2.19.0 |
+| migrations | `ghcr.io/ister-app/migrations` | 6.1.0 |
+| database | `postgres` | 18.6 |
+| typesense | `docker.io/typesense/typesense` | 30.2 |
+| rabbitmq | `rabbitmq` | 4.4.1-management-alpine |
+
+### Fixes
+
+- fix(server): sync server.config with server v6.1.0 ([`4af6602`](https://github.com/ister-app/chart/commit/4af6602))
+
+### Dependency updates
+
+- chore(deps): update ghcr.io/ister-app/server docker tag to v6.1.0 ([`269d9c8`](https://github.com/ister-app/chart/commit/269d9c8))
+- chore(deps): update ghcr.io/ister-app/player docker tag to v2.19.0 ([`39674bc`](https://github.com/ister-app/chart/commit/39674bc))
+- chore(deps): update renovatebot/github-action action to v46.3.15 ([`6d9d88e`](https://github.com/ister-app/chart/commit/6d9d88e))
+
+### Server settings (server.config)
+
+Server defaults not yet mirrored in `server.config` (set them there or via env):
+
+- `app.ister.games.achievement-icon-max-bytes` = `512KB`
+- `app.ister.games.save-max-bytes` = `512MB`
+- `app.ister.games.save-retention` = `10`
+- `app.ister.photos.backup-token-ttl` = `365d`
+- `app.ister.photos.exiftool` = `exiftool`
+- `app.ister.photos.geocoder.language =`
+- `app.ister.photos.geocoder.url =`
+- `app.ister.photos.map.attribution =`
+- `app.ister.photos.map.tile-url =`
+- `app.ister.photos.preview-size` = `2048`
+- `app.ister.photos.purge-interval` = `PT10M`
+- `app.ister.photos.scan-interval` = `PT0S`
+- `app.ister.photos.trash-retention` = `30d`
+- `app.ister.photos.upload-chunk-size` = `8MB`
+- `app.ister.photos.upload-directory =`
+- `app.ister.photos.upload-idle-timeout` = `24h`
+- `app.ister.photos.upload-max-bytes` = `20GB`
+- `app.ister.photos.vipsthumbnail` = `vipsthumbnail`
+- `app.ister.server.background-nice` = `10`
+- `app.ister.server.nice-path` = `/usr/bin/nice`
+- `app.ister.server.segment-detect.concurrency` = `1`
+- `spring.http.clients.imperative.factory` = `jdk`
+
+### Install
+
+```sh
+helm install ister oci://ghcr.io/ister-app/charts/ister --version 2.2.7
+```
+
+**Full changelog**: https://github.com/ister-app/chart/compare/v2.2.6...v2.2.7
+
 ## ister-chart v2.2.6
 
 | Component | Image | Version |
