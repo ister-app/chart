@@ -1,9 +1,10 @@
 # Scenario: HLS streaming with a real transcode.
 #
 # Fetches the master playlist for a movie with a stream token, follows it to a variant
-# playlist and downloads the first segment — which forces ffmpeg to actually transcode
-# inside the cluster. Runs after the scan scenario so it does not compete with ffprobe
-# for the node's CPUs.
+# playlist and downloads a segment from late in the file and then the first one — which forces
+# ffmpeg to actually transcode inside the cluster, starting somewhere other than the
+# beginning. Runs after the scan scenario so it does not compete with ffprobe for the node's
+# CPUs.
 
 echo "--> Creating a stream token"
 stream_token=$(gql 'mutation { createStreamToken { token } }' | jq -r '.data.createStreamToken.token // empty')
@@ -39,19 +40,35 @@ hls_url() { # path-or-uri
   esac
 }
 
-echo "--> Waiting for the first transcoded segment (up to ${TRANSCODE_TIMEOUT_SECONDS:-180}s)"
-first_segment_plays() {
+# A segment is "real" when it starts with 0x47 (71), the MPEG-TS sync byte: transcoded
+# video, not an error page.
+fetch_segment() { # which: "first" | "late"
   variant=$(api_curl "$(hls_url "$variant_path")") || return 1
-  segment_path=$(echo "$variant" | grep -v '^#' | grep -E '\.(ts|vtt)' | grep '\.ts' | head -1)
-  [ -n "$segment_path" ] || { echo "    no segment in variant playlist yet"; return 1; }
-  seg_file="${TMPDIR:-/tmp}/ister-e2e-segment.ts"
+  segments=$(echo "$variant" | grep -v '^#' | grep '\.ts')
+  [ -n "$segments" ] || { echo "    no segment in variant playlist yet"; return 1; }
+  count=$(echo "$segments" | wc -l)
+  case "$1" in
+    first) segment_path=$(echo "$segments" | head -1) ;;
+    # Two thirds in, and never the very last one (that one may be a sliver).
+    late)  segment_path=$(echo "$segments" | sed -n "$(( (count * 2 + 2) / 3 ))p") ;;
+  esac
+  seg_file="${TMPDIR:-/tmp}/ister-e2e-segment-$1.ts"
   api_curl -o "$seg_file" "$(hls_url "$segment_path")" || return 1
   size=$(stat -c%s "$seg_file")
   first_byte=$(head -c1 "$seg_file" | od -An -tu1 | tr -d ' ')
-  echo "    segment: $segment_path size=$size first_byte=$first_byte"
-  # 0x47 = 71, the MPEG-TS sync byte: proves this is real transcoded video, not an error page.
+  echo "    segment ($1 of $count): $segment_path size=$size first_byte=$first_byte"
   [ "$size" -gt 0 ] && [ "$first_byte" = "71" ]
 }
+late_segment_plays() { fetch_segment late; }
+first_segment_plays() { fetch_segment first; }
+
+# What a viewer who resumes does: the first segment asked for lies well into the file,
+# on a cold cache. The server starts a transcode at that segment; the part before it is
+# produced when somebody asks for it — which the next step does.
+echo "--> Waiting for a segment two thirds into the file, on a cold cache (up to ${TRANSCODE_TIMEOUT_SECONDS:-180}s)"
+poll_until "${TRANSCODE_TIMEOUT_SECONDS:-180}" "HLS segment from halfway the file" late_segment_plays
+
+echo "--> Then the first segment, which lies before the part that was produced (up to ${TRANSCODE_TIMEOUT_SECONDS:-180}s)"
 poll_until "${TRANSCODE_TIMEOUT_SECONDS:-180}" "first transcoded HLS segment" first_segment_plays
 
 echo "--> Streaming scenario passed"
