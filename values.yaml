@@ -706,7 +706,7 @@ rabbitmq:
   revisionHistoryLimit: null
   image:
     repository: rabbitmq
-    tag: "4.4.1-management-alpine"
+    tag: "4.4.2-management-alpine"
     digest: ""
     pullPolicy: IfNotPresent
   auth:
