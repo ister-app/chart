@@ -1,5 +1,28 @@
 # Changelog
 
+## ister-chart v2.2.11
+
+| Component | Image | Version |
+|---|---|---|
+| server | `ghcr.io/ister-app/server` | 6.3.0 |
+| website | `ghcr.io/ister-app/player` | 2.22.0 |
+| migrations | `ghcr.io/ister-app/migrations` | 6.3.0 |
+| database | `postgres` | 18.6 |
+| typesense | `docker.io/typesense/typesense` | 30.2 |
+| rabbitmq | `rabbitmq` | 4.4.2-management-alpine |
+
+### Dependency updates
+
+- chore(deps): update ghcr.io/ister-app/player docker tag to v2.22.0 ([`25655ee`](https://github.com/ister-app/chart/commit/25655ee))
+
+### Install
+
+```sh
+helm install ister oci://ghcr.io/ister-app/charts/ister --version 2.2.11
+```
+
+**Full changelog**: https://github.com/ister-app/chart/compare/v2.2.10...v2.2.11
+
 ## ister-chart v2.2.10
 
 | Component | Image | Version |
