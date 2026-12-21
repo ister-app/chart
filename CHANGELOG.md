@@ -1,5 +1,63 @@
 # Changelog
 
+## ister-chart v2.2.12
+
+| Component | Image | Version |
+|---|---|---|
+| server | `ghcr.io/ister-app/server` | 6.4.0 |
+| website | `ghcr.io/ister-app/player` | 2.23.0 |
+| migrations | `ghcr.io/ister-app/migrations` | 6.4.0 |
+| database | `postgres` | 18.6 |
+| typesense | `docker.io/typesense/typesense` | 30.2 |
+| rabbitmq | `rabbitmq` | 4.4.2-management-alpine |
+
+### Fixes
+
+- fix(server): sync server.config with server v6.4.0 ([`1ccd6a1`](https://github.com/ister-app/chart/commit/1ccd6a1))
+
+### Dependency updates
+
+- chore(deps): update ghcr.io/ister-app/server docker tag to v6.4.0 ([`07734da`](https://github.com/ister-app/chart/commit/07734da))
+- chore(deps): update ghcr.io/ister-app/player docker tag to v2.23.0 ([`dd99e4e`](https://github.com/ister-app/chart/commit/dd99e4e))
+
+### Server settings (server.config)
+
+Server defaults not yet mirrored in `server.config` (set them there or via env):
+
+- `app.ister.games.achievement-icon-max-bytes` = `512KB`
+- `app.ister.games.save-max-bytes` = `512MB`
+- `app.ister.games.save-retention` = `10`
+- `app.ister.photos.backup-token-ttl` = `365d`
+- `app.ister.photos.exiftool` = `exiftool`
+- `app.ister.photos.geocoder.language =`
+- `app.ister.photos.geocoder.url =`
+- `app.ister.photos.map.attribution =`
+- `app.ister.photos.map.tile-url =`
+- `app.ister.photos.preview-size` = `2048`
+- `app.ister.photos.purge-interval` = `PT10M`
+- `app.ister.photos.scan-interval` = `PT0S`
+- `app.ister.photos.trash-retention` = `30d`
+- `app.ister.photos.upload-chunk-size` = `8MB`
+- `app.ister.photos.upload-directory =`
+- `app.ister.photos.upload-idle-timeout` = `24h`
+- `app.ister.photos.upload-max-bytes` = `20GB`
+- `app.ister.photos.vipsthumbnail` = `vipsthumbnail`
+- `app.ister.server.background-nice` = `10`
+- `app.ister.server.ffmpeg-version-check` = `true`
+- `app.ister.server.nice-path` = `/usr/bin/nice`
+- `app.ister.server.segment-detect.concurrency` = `1`
+- `app.ister.transcoder.hls.seek-start` = `all`
+- `app.ister.transcoder.hls.seek-wait-seconds` = `8`
+- `spring.http.clients.imperative.factory` = `jdk`
+
+### Install
+
+```sh
+helm install ister oci://ghcr.io/ister-app/charts/ister --version 2.2.12
+```
+
+**Full changelog**: https://github.com/ister-app/chart/compare/v2.2.11...v2.2.12
+
 ## ister-chart v2.2.11
 
 | Component | Image | Version |
