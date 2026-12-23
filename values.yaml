@@ -233,6 +233,10 @@ server:
             dry-run: true
             cron: "0 30 4 * * *"
             min-age: 24h
+          # Weekly report of library rows whose file is gone (it deletes nothing; the outcome
+          # is in the maintenanceRuns query). "-" switches the schedule off.
+          missing-files-check:
+            cron: "0 0 5 * * SUN"
           # Downscaled artwork is dropped when nobody looked at it for this long.
           image-thumbnail:
             max-idle: 30d
