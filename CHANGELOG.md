@@ -1,5 +1,40 @@
 # Changelog
 
+## ister-chart v2.3.0
+
+| Component | Image | Version |
+|---|---|---|
+| server | `ghcr.io/ister-app/server` | 6.6.0 |
+| website | `ghcr.io/ister-app/player` | 2.24.0 |
+| migrations | `ghcr.io/ister-app/migrations` | 6.6.0 |
+| database | `postgres` | 18.6 |
+| typesense | `docker.io/typesense/typesense` | 30.2 |
+| rabbitmq | `rabbitmq` | 4.4.2-management-alpine |
+
+### Features
+
+- feat(server): pin the schedule of the missing-files check in server.config ([`b2c6b69`](https://github.com/ister-app/chart/commit/b2c6b69))
+
+### Fixes
+
+- fix(server): sync server.config with server v6.6.0 ([`1df6130`](https://github.com/ister-app/chart/commit/1df6130))
+
+### Dependency updates
+
+- chore(deps): update ghcr.io/ister-app/server docker tag to v6.6.0 ([`daa83f2`](https://github.com/ister-app/chart/commit/daa83f2))
+
+### Server settings (server.config)
+
+- added: `app.ister.server.missing-files-check.cron` = `0 0 5 * * SUN`
+
+### Install
+
+```sh
+helm install ister oci://ghcr.io/ister-app/charts/ister --version 2.3.0
+```
+
+**Full changelog**: https://github.com/ister-app/chart/compare/v2.2.13...v2.3.0
+
 ## ister-chart v2.2.13
 
 | Component | Image | Version |
