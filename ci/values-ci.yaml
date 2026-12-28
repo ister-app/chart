@@ -36,8 +36,8 @@ server:
           show-details: always
 
   # server.url is deliberately NOT set: the default (http://localhost:8080/api) is what
-  # /.well-known/ister advertises, and that is exactly where the player integration
-  # tests reach the server through `kubectl port-forward ... 8080:8080`.
+  # /.well-known/ister advertises, and that is exactly where a client on the host
+  # reaches the server (the node port published by ci/kind-config.yaml).
 
   resources:
     requests:
@@ -117,7 +117,7 @@ database:
   internal:
     storageSize: 1Gi
     retain: false
-    # 1Gi, not the chart default's 512Mi: the player's doc tour got postgres
+    # 1Gi, not the chart default's 512Mi: the doc tour of the former player got postgres
     # OOMKilled (exit 137, cgroup limit) at that size — three CI hangs in a row
     # on 2026-09-02/04, each with the database restarting the second the album
     # page fired its queries, on top of the segment-detection writes still

@@ -54,28 +54,42 @@ validation, because the `iss` claim in the token then does not match `server.oid
 
 ## The client
 
-The client ID is **`ister`**. It is compiled into the player and cannot be configured, so
+The client ID is **`ister`**. It is compiled into [Girens](https://github.com/ister-app/girens), the application for Ister, and cannot be configured, so
 your issuer must register a client under exactly that name.
 
 It is a **public client with PKCE** — a browser and a mobile app cannot keep a secret, so
 there is none. Enable the authorization code flow and require PKCE (`S256`).
 
-The redirect URI **differs per platform**, and each one you skip breaks that platform with
-`invalid redirect_uri` while the others keep working:
+How Girens comes back from the login **differs per platform**, and each one you skip breaks
+that platform with `invalid redirect_uri` while the others keep working:
 
 | platform | redirect URI |
 |---|---|
-| web | `https://<your-host>/redirect.html` |
-| Android, iOS, macOS | `app.ister.player:/oauth2redirect` (custom scheme, one slash) |
-| Windows, Linux | `http://localhost:<random port>` — register `http://localhost:*` |
+| the browser | the address of the page itself: `https://<your-host>/` |
+| Linux, Windows, macOS, Android, iOS | `http://localhost:<random port>` — register `http://localhost:*` |
+| a television (Android TV, webOS) | none: the device authorization grant |
 
-The desktop player binds a free port per login, which is the standard loopback
-redirect for native apps; the loopback is only reachable on the machine itself.
+The applications bind a free port per login, which is the standard loopback redirect for
+native apps; the loopback is only reachable on the device itself.
+
+A television has no browser. There Girens shows a code to type on another device, which is
+the **device authorization grant** (RFC 8628): switch it on for the client, or signing in
+on a television is refused.
+
+Whoever opens [girens.ister.app](https://girens.ister.app) instead of the page this chart
+serves comes back at `https://girens.ister.app/`. Register that address, and its origin as
+a web origin, only if you want to allow it.
+
+Upgrading from a chart before 3.0, which served the former Ister player: that one came back
+at `https://<your-host>/redirect.html` and `app.ister.player:/oauth2redirect`. Register the
+addresses above, switch the device authorization grant on, and take those two away once
+nobody runs the old application any more. Everyone signs in again in Girens.
 
 ## Keycloak
 
 A realm that works, as an import file. Trim it to taste — the parts that matter are the
-two roles, the `roles` protocol mapper and the three redirect URIs.
+two roles, the `roles` protocol mapper, the two redirect URIs and the device authorization
+grant.
 
 ```json
 {
@@ -90,19 +104,19 @@ two roles, the `roles` protocol mapper and the three redirect URIs.
   "clients": [
     {
       "clientId": "ister",
-      "name": "Ister player",
+      "name": "Girens",
       "enabled": true,
       "publicClient": true,
       "standardFlowEnabled": true,
       "fullScopeAllowed": true,
       "redirectUris": [
-        "https://ister.example.com/*",
-        "app.ister.player:/oauth2redirect",
+        "https://ister.example.com/",
         "http://localhost:*"
       ],
       "webOrigins": ["https://ister.example.com"],
       "attributes": {
         "pkce.code.challenge.method": "S256",
+        "oauth2.device.authorization.grant.enabled": "true",
         "post.logout.redirect.uris": "+"
       },
       "protocolMappers": [
@@ -139,7 +153,8 @@ The issuer for `server.oidc.url` is then
 `https://<keycloak-host>/realms/ister`.
 
 Clicking the same thing together in the admin console: **Realm roles** → create `user`
-and `admin`; **Clients** → create `ister`, client authentication off, standard flow on;
+and `admin`; **Clients** → create `ister`, client authentication off, standard flow and OAuth 2.0 Device
+Authorization Grant on;
 **Clients → ister → Client scopes → ister-dedicated → Add mapper → By configuration →
 User Realm Role**, with token claim name `roles`, "Multivalued" on, "Add to access token"
 on. Assign the roles under **Users → *user* → Role mapping**. The audience mapper (only
@@ -162,10 +177,9 @@ Two Keycloak specifics worth knowing before they cost you an evening:
 The example above is already production-shaped. What separates it from a realm that
 merely works on a laptop:
 
-- **Exact redirect URIs**, no bare `*`: `https://<your-host>/redirect.html`,
-  `app.ister.player:/oauth2redirect` and `http://localhost:*`. The port wildcard on the
-  loopback is the only wildcard the player needs. A `*` redirect lets any site that can
-  trigger a login collect the authorization code.
+- **Exact redirect URIs**, no bare `*`: `https://<your-host>/` and `http://localhost:*`.
+  The port wildcard on the loopback is the only wildcard Girens needs. A `*` redirect lets
+  any site that can trigger a login collect the authorization code.
 - **Exact web origins** (`https://<your-host>`), not `*`.
 - **Direct access grants off.** Turn them back off if you enabled them for the token check
   below; the app never uses the password grant.
@@ -178,7 +192,8 @@ merely works on a laptop:
 
 The chart does not care which one you run, as long as it can do all three of these:
 
-- register a **public** client named `ister` with PKCE and the redirect URIs above;
+- register a **public** client named `ister` with PKCE, the redirect URIs above and, for
+  a television, the device authorization grant;
 - put a **flat, multi-valued `roles` claim** in the *access* token (not just the ID
   token) — in Authentik a property mapping returning `{"roles": [...]}`, in Zitadel a
   custom claim, in Dex whatever your connector maps groups to;

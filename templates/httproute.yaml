@@ -3,7 +3,7 @@
 {{- if not .Values.gateway.parentRefs }}
 {{- fail "gateway.parentRefs needs at least one entry (the Gateway and listener to attach to)" }}
 {{- end }}
-# Gateway API route: the player at / and the API at server.contextPath, on a Gateway
+# Gateway API route: the page of Girens at / and the API at server.contextPath, on a Gateway
 # you manage. Same split as templates/ingress.yaml.
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
@@ -53,9 +53,8 @@ spec:
             value: /
       {{- with .Values.gateway.websiteFilters }}
       # The Ingress path has ingress.annotations as its escape hatch; this is the
-      # Gateway API's. The player image sets the COOP/COEP headers the skwasm renderer
-      # needs by itself; an image that does not leaves an HTTPRoute filter as the only
-      # place to add them.
+      # Gateway API's. The pinned image needs no headers of its own; an image that does
+      # leaves an HTTPRoute filter as the only place to add them.
       filters:
         {{- toYaml . | nindent 8 }}
       {{- end }}

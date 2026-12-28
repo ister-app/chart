@@ -424,20 +424,20 @@ helpers: []
 # ============================================================
 website:
   image:
-    repository: ghcr.io/ister-app/player
+    # The page of Girens, the application for Ister: https://github.com/ister-app/girens
+    repository: ghcr.io/ister-app/girens
     # Versioned independently of the server — see the note on server.image.tag.
-    # The image's nginx listens dual-stack and sets the COOP/COEP headers itself, so
-    # the player needs no Service pin and no route filter on any cluster. Point this at
-    # an image of your own and check both before you do.
-    tag: "2.24.0"
+    # The image's nginx listens dual-stack and the page needs no headers of its own, so
+    # it needs no Service pin and no route filter on any cluster. Point this at an image
+    # of your own and check the first before you do.
+    tag: "3.1.0"
     digest: ""
     pullPolicy: IfNotPresent
   replicaCount: 1
   # Empty inherits the top-level revisionHistoryLimit.
   revisionHistoryLimit: null
   port: 8080
-  # Extra env vars for the nginx that serves the player. CROSS_ORIGIN_ISOLATION=off
-  # disables the COOP/COEP headers if the app is embedded cross-origin.
+  # Extra env vars for the container that serves the page. The pinned image reads none.
   extraEnv: []
   service:
     type: ClusterIP
@@ -561,9 +561,8 @@ gateway:
     request: 0s
     backendRequest: ""
   # Extra HTTPRoute filters per rule — the Gateway API's equivalent of
-  # ingress.annotations, which the Ingress path already has. The player image sets the
-  # cross-origin isolation headers itself (website.extraEnv: CROSS_ORIGIN_ISOLATION=off
-  # turns them off), so this is for headers and rewrites of your own:
+  # ingress.annotations, which the Ingress path already has. The pinned image needs none,
+  # so this is for headers and rewrites of your own:
   #
   # websiteFilters:
   #   - type: ResponseHeaderModifier

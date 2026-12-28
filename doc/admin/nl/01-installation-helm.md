@@ -5,7 +5,7 @@ description: Installeer de zelfgehoste Ister-mediaserver op Kubernetes met Helm,
 # Ister installeren met Helm
 
 Dit hoofdstuk legt uit hoe de ister Helm chart werkt en hoe je hem installeert. De chart
-zet de volledige ister-mediaserver neer: de API-server, de webplayer, en — tenzij je je
+zet de volledige ister-mediaserver neer: de API-server, de pagina van Girens voor de browser, en — tenzij je je
 eigen diensten meebrengt — PostgreSQL, RabbitMQ en Typesense.
 
 ## Wat de chart installeert
@@ -13,7 +13,7 @@ eigen diensten meebrengt — PostgreSQL, RabbitMQ en Typesense.
 | Component | Wat het is | Standaard meegeleverd? |
 |---|---|---|
 | server | De Spring Boot-backend (`ghcr.io/ister-app/server`) | altijd |
-| website | De webplayer (`ghcr.io/ister-app/player`) | altijd |
+| website | [Girens](https://github.com/ister-app/girens) voor de browser (`ghcr.io/ister-app/girens`) | altijd |
 | PostgreSQL | De database | ja (`database.mode: internal`) |
 | RabbitMQ | De message broker (officiële image, één node) | ja (`rabbitmq.enabled: true`) |
 | Typesense | De zoekmachine | ja (`typesense.enabled: true`) |
@@ -172,7 +172,7 @@ het image zit niet — de Actuator-exposure-lijst kun je inperken maar niet uitb
 
 ## Naar buiten: Ingress of Gateway API
 
-Beide publiceren de player op `/` en de API op `server.contextPath` (standaard `/api`)
+Beide publiceren Girens op `/` en de API op `server.contextPath` (standaard `/api`)
 op één hostnaam; kies er één.
 
 - **Ingress** — `ingress.enabled: true` met `ingress.host`. `ingress.className` is
@@ -258,7 +258,7 @@ en een dual-stack cluster:
   De management-, Prometheus- en Erlang-distributielisteners van RabbitMQ zijn IPv4-only,
   maar niets in deze chart benadert die over het netwerk: `rabbitmq-diagnostics` praat met
   de lokale node, en 127.0.0.1 bestaat in een pod op elk cluster.
-- **De nginx van de webplayer** luistert dual-stack in het image dat de chart pint. Wijs
+- **De nginx die Girens aanbiedt** luistert dual-stack in het image dat de chart pint. Wijs
   je `website.image` naar een eigen image dat alleen op IPv4 bindt, dan heeft zijn Service
   op een dual-stack cluster dit nodig:
 
@@ -272,7 +272,7 @@ en een dual-stack cluster:
   en op een IPv6-only cluster is hij dan helemaal niet te bereiken. De API heeft er geen
   last van. Zijn readiness-probe loopt over `127.0.0.1` binnen de container, dus zo'n
   image meldt Ready ook waar zijn Service dood is — kijk naar de Service en niet naar de
-  pod als de player niet laadt.
+  pod als de pagina niet laadt.
 
 ## Netwerkbeleid en podbeveiliging
 

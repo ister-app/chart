@@ -235,7 +235,7 @@ helm template ister . -f values-production.yaml | kubectl apply --dry-run=server
   Everything the chart deploys at its default versions listens dual-stack. Typesense does
   so because `typesense.apiAddress` defaults to `::`; set it back to `0.0.0.0` only if
   your nodes run with IPv6 disabled in the kernel. The server, PostgreSQL, RabbitMQ's
-  AMQP listener and the player's nginx (from 2.8) bind `::` by themselves. RabbitMQ's
+  AMQP listener and the nginx that serves Girens bind `::` by themselves. RabbitMQ's
   management, Prometheus and Erlang-distribution listeners do not, but nothing here
   reaches them across the network.
 
@@ -250,7 +250,7 @@ helm test ister -n ister
 ## Releasing
 
 Releases are automatic and daily. `.github/workflows/renovate.yml` waits for the server and
-player releases of the day, merges their bumps, and then dispatches
+Girens releases of the day, merges their bumps, and then dispatches
 `.github/workflows/release.yml`; if anything that touches the chart (`Chart.yaml`,
 `values.yaml`, `values.schema.json`, `templates/`, `doc/`) landed since the previous tag, that
 re-runs the full CI on main and only then bumps, packages, pushes and publishes:
@@ -283,7 +283,7 @@ Three versions, three meanings:
   workflow, never by hand.
 - **appVersion** (`Chart.yaml: appVersion`) — the server image version, mirrored onto pods as
   `app.kubernetes.io/version`. Derived, not authored.
-- **image tags** (`values.yaml`) — `server`, `player` and `migrations` each have their own
+- **image tags** (`values.yaml`) — `server`, `girens` (the website) and `migrations` each have their own
   version line and move independently. They are the actual source of truth.
 
 ### Renovate
@@ -291,20 +291,20 @@ Three versions, three meanings:
 Renovate runs self-hosted from `.github/workflows/renovate.yml` on the `RENOVATE_TOKEN`
 repository secret — not the Mend GitHub App. It runs once a day (cron 06:00 UTC, though
 GitHub starts scheduled runs on these repos hours late), and first polls the `release.yml`
-runs of `ister-app/server` and `ister-app/player` until today's have finished, so a night on
-which both released becomes one chart release rather than two. `renovate.json` keeps every
+runs of `ister-app/server` and `ister-app/girens` until today's have finished (Girens releases
+on Mondays only), so a night on which both released becomes one chart release rather than two. `renovate.json` keeps every
 image tag in `values.yaml` and the pinned GitHub Actions up to date. There are no PRs for patch/minor bumps: Renovate pushes a `renovate/*`
 branch and fast-forwards `main` in the same run, without waiting for checks. The workflow
 then dispatches `release.yml`, which runs the full CI (including the kind e2e) on `main`
 before it publishes — a bump that breaks the e2e fails the release instead of shipping.
-That goes for majors of the ister images too: a new server or player major is still a new
+That goes for majors of the ister images too: a new server or Girens major is still a new
 chart. Majors of third-party images (Postgres, Typesense, RabbitMQ) wait on the dependency
 dashboard as a PR.
 
 Renovate rather than Dependabot because Dependabot's docker manager cannot tell two images in
 one `values.yaml` apart when they carry the same tag string
 ([dependabot-core#6891](https://github.com/dependabot/dependabot-core/issues/6891), closed as
-not planned) — it bumps both. With independent version lines for server and player, that breaks
+not planned) — it bumps both. With independent version lines for server and Girens, that breaks
 the moment the two happen to land on the same version.
 
 Two bits of setup:
@@ -359,12 +359,10 @@ Three levels of test:
   served by `ci/mock-external.yaml`, a WireMock pod the server is pointed at via
   `server.externalServices` in `ci/values-ci.yaml` — deterministic, offline, no rate limits, no
   real TMDB key. `E2E_ONLY='30-*'`/`E2E_SKIP` select scenarios during local iteration.
-- **Player integration tests** — live in the `ister-app/player` repo
-  (`integration_test/`) and run the real Flutter app against this same kind deployment:
-  add-server flow, movie playback over HLS, audiobook and podcast playback, epub reading
-  with progress sync, and read-aloud. Their CI job checks out this chart and reuses
-  `ci/up.sh`. The tests reach the server on `localhost:8080` (the chart's default
-  advertised `server.url`) via `ci/e2e/forward-for-player.sh`.
+- **The application** — [Girens](https://github.com/ister-app/girens) tests itself against
+  a server of its own (`ci/ister-stack` in that repo), not against this deployment. To try
+  it here by hand, point it at `localhost:8080` after `make up`: the chart's default
+  advertised `server.url`, published by `ci/kind-config.yaml`.
 
 To run it locally (needs kind, helm, jq, ffmpeg, zip, and a container runtime; the
 testdata repo cloned next to this one):
@@ -372,7 +370,6 @@ testdata repo cloned next to this one):
 ```sh
 make up          # fixtures + kind cluster + mock-oidc + podcast-feed + chart install
 make e2e         # the API e2e scenarios
-make player-e2e  # the player's Flutter integration tests (needs ../player + flutter)
 make down        # delete the kind cluster
 
 make up EXPOSURE=ingress-nginx && make e2e-ingress   # the same through ingress-nginx on :8090

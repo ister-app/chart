@@ -1,7 +1,7 @@
 # Scenario: reading a book — epub resources and reading-progress sync.
 #
 # Fetches an entry from inside a scanned epub through EpubResourceController (stream
-# token auth), then round-trips reading progress through the REST endpoints the player
+# token auth), then round-trips reading progress through the REST endpoints a client
 # uses (REST rather than the GraphQL mutation because REST carries the audiobook
 # chapter mapping).
 

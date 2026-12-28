@@ -3,7 +3,6 @@
 #
 #   make up          — fixtures + kind cluster + mock-oidc + podcast-feed + chart
 #   make e2e         — run the API end-to-end scenarios (ci/e2e.sh)
-#   make player-e2e  — run the player's Flutter integration tests against the cluster
 #   make down        — delete the kind cluster
 #   make config-check — compare server.config with the pinned server's defaults (ci/config-sync.py)
 #   make config-sync  — rewrite the drifted values; SERVER_DIR=../server reads a checkout instead of GitHub
@@ -13,9 +12,8 @@ EXPOSURE     ?= nodeport
 NAMESPACE    ?= ister
 RELEASE      ?= ister
 TESTDATA_DIR ?= $(abspath ../testdata)
-PLAYER_DIR   ?= $(abspath ../player)
 
-.PHONY: fixtures up e2e e2e-ingress player-e2e down config-check config-sync
+.PHONY: fixtures up e2e e2e-ingress down config-check config-sync
 
 fixtures:
 	cd $(TESTDATA_DIR) && ./create_mkv.sh || true
@@ -39,16 +37,6 @@ e2e:
 # Through the ingress-nginx installed by `make up EXPOSURE=ingress-nginx` (host port 8090).
 e2e-ingress:
 	E2E_API_URL=http://ister.test:8090/api E2E_CURL_ARGS="--resolve ister.test:8090:127.0.0.1" ci/e2e.sh $(RELEASE) $(NAMESPACE)
-
-# Starts the forwards, runs the integration tests, and tears the forwards down.
-player-e2e:
-	ci/e2e/forward-for-player.sh $(RELEASE) $(NAMESPACE) & \
-	FWD_PID=$$!; \
-	sleep 3; \
-	(cd $(PLAYER_DIR) && flutter test integration_test -d linux --dart-define=ISTER_TEST_MODE=true); \
-	STATUS=$$?; \
-	kill $$FWD_PID 2>/dev/null; \
-	exit $$STATUS
 
 down:
 	kind delete cluster --name $(CLUSTER_NAME)

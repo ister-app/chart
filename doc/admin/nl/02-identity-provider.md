@@ -55,29 +55,41 @@ mislukt, want de `iss`-claim in het token komt dan niet overeen met `server.oidc
 
 ## De client
 
-De client-id is **`ister`**. Die zit in de player gecompileerd en is niet instelbaar, dus
+De client-id is **`ister`**. Die zit in [Girens](https://github.com/ister-app/girens), de applicatie voor Ister, gecompileerd en is niet instelbaar, dus
 je issuer moet een client onder precies die naam kennen.
 
 Het is een **public client met PKCE** — een browser en een mobiele app kunnen geen geheim
 bewaren, dus er is er geen. Zet de authorization code flow aan en eis PKCE (`S256`).
 
-De redirect-URI **verschilt per platform**, en elke die je overslaat breekt dat platform
-met `invalid redirect_uri` terwijl de rest blijft werken:
+Hoe Girens van de login terugkomt **verschilt per platform**, en elk dat je overslaat
+breekt dat platform met `invalid redirect_uri` terwijl de rest blijft werken:
 
 | platform | redirect-URI |
 |---|---|
-| web | `https://<jouw-host>/redirect.html` |
-| Android, iOS, macOS | `app.ister.player:/oauth2redirect` (custom scheme, één slash) |
-| Windows, Linux | `http://localhost:<willekeurige poort>` — registreer `http://localhost:*` |
+| de browser | het adres van de pagina zelf: `https://<jouw-host>/` |
+| Linux, Windows, macOS, Android, iOS | `http://localhost:<willekeurige poort>` — registreer `http://localhost:*` |
+| een televisie (Android TV, webOS) | geen: de device authorization grant |
 
-De desktopplayer pakt per login een vrije poort; dat is de gebruikelijke
-loopback-redirect voor native apps, en die loopback is alleen op het apparaat zelf
-bereikbaar.
+De applicaties pakken per login een vrije poort; dat is de gebruikelijke loopback-redirect
+voor native apps, en die loopback is alleen op het apparaat zelf bereikbaar.
+
+Een televisie heeft geen browser. Daar toont Girens een code om op een ander apparaat in te
+typen, en dat is de **device authorization grant** (RFC 8628): zet die aan voor de client,
+anders wordt inloggen op een televisie geweigerd.
+
+Wie [girens.ister.app](https://girens.ister.app) opent in plaats van de pagina die deze
+chart aanbiedt, komt terug op `https://girens.ister.app/`. Registreer dat adres, en zijn
+origin als web origin, alleen als je dat wilt toestaan.
+
+Upgraden vanaf een chart van voor 3.0, die de vroegere Ister-player aanbood: die kwam terug
+op `https://<jouw-host>/redirect.html` en `app.ister.player:/oauth2redirect`. Registreer de
+adressen hierboven, zet de device authorization grant aan, en haal die twee weg zodra
+niemand de oude applicatie nog gebruikt. Iedereen logt in Girens opnieuw in.
 
 ## Keycloak
 
 Een realm die werkt, als importbestand. Snoei naar smaak — waar het om gaat zijn de twee
-rollen, de `roles`-protocolmapper en de drie redirect-URI's.
+rollen, de `roles`-protocolmapper, de twee redirect-URI's en de device authorization grant.
 
 ```json
 {
@@ -92,19 +104,19 @@ rollen, de `roles`-protocolmapper en de drie redirect-URI's.
   "clients": [
     {
       "clientId": "ister",
-      "name": "Ister player",
+      "name": "Girens",
       "enabled": true,
       "publicClient": true,
       "standardFlowEnabled": true,
       "fullScopeAllowed": true,
       "redirectUris": [
-        "https://ister.example.com/*",
-        "app.ister.player:/oauth2redirect",
+        "https://ister.example.com/",
         "http://localhost:*"
       ],
       "webOrigins": ["https://ister.example.com"],
       "attributes": {
         "pkce.code.challenge.method": "S256",
+        "oauth2.device.authorization.grant.enabled": "true",
         "post.logout.redirect.uris": "+"
       },
       "protocolMappers": [
@@ -141,7 +153,8 @@ De issuer voor `server.oidc.url` is dan
 `https://<keycloak-host>/realms/ister`.
 
 Hetzelfde bij elkaar klikken in de adminconsole: **Realm roles** → maak `user` en
-`admin`; **Clients** → maak `ister` aan, client authentication uit, standard flow aan;
+`admin`; **Clients** → maak `ister` aan, client authentication uit, standard flow en OAuth 2.0
+Device Authorization Grant aan;
 **Clients → ister → Client scopes → ister-dedicated → Add mapper → By configuration →
 User Realm Role**, met token claim name `roles`, "Multivalued" aan en "Add to access
 token" aan. De rollen ken je toe onder **Users → *gebruiker* → Role mapping**. De
@@ -164,10 +177,9 @@ Twee Keycloak-eigenaardigheden die je beter vooraf weet:
 Het voorbeeld hierboven is al productiewaardig. Wat het onderscheidt van een realm die
 alleen op een laptop werkt:
 
-- **Exacte redirect-URI's**, geen kale `*`: `https://<jouw-host>/redirect.html`,
-  `app.ister.player:/oauth2redirect` en `http://localhost:*`. De poort-wildcard op de
-  loopback is de enige wildcard die de player nodig heeft. Met een `*`-redirect kan elke
-  site die een login kan starten de authorization code opvangen.
+- **Exacte redirect-URI's**, geen kale `*`: `https://<jouw-host>/` en `http://localhost:*`.
+  De poort-wildcard op de loopback is de enige wildcard die Girens nodig heeft. Met een
+  `*`-redirect kan elke site die een login kan starten de authorization code opvangen.
 - **Exacte web origins** (`https://<jouw-host>`), geen `*`.
 - **Direct access grants uit.** Zet ze weer uit als je ze voor de tokencontrole hieronder
   had aangezet; de app gebruikt de password grant nooit.
@@ -180,7 +192,8 @@ alleen op een laptop werkt:
 
 De chart maakt niet uit welke je draait, zolang hij deze drie dingen kan:
 
-- een **public** client `ister` registreren met PKCE en de redirect-URI's hierboven;
+- een **public** client `ister` registreren met PKCE, de redirect-URI's hierboven en, voor
+  een televisie, de device authorization grant;
 - een **platte, meerwaardige `roles`-claim** in het *access*-token zetten (niet alleen in
   het ID-token) — in Authentik een property mapping die `{"roles": [...]}` teruggeeft, in
   Zitadel een custom claim, in Dex wat je connector aan groepen mapt;

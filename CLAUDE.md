@@ -5,8 +5,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## What this is
 
 A Helm chart (and nothing else) for the ister media server. The application code lives in
-sibling repos in the `ister-app` GitHub org: `server` (Spring Boot backend), `player` (web
-frontend), `migrations` (Flyway), and `testdata` (media fixtures used by the e2e). Their images
+sibling repos in the `ister-app` GitHub org: `server` (Spring Boot backend), `girens` (the
+application; its page for the browser is the `website` here), `migrations` (Flyway), and `testdata` (media fixtures used by the e2e). Their images
 are published to `ghcr.io/ister-app/*`.
 
 ## Commands
@@ -33,7 +33,6 @@ cloned as a sibling):
 ```sh
 make up          # fixtures + kind + mock-oidc/podcast-feed/mock-external + helm install
 make e2e         # ci/e2e.sh: the scenario scripts in ci/e2e/, in order
-make player-e2e  # the player repo's Flutter integration tests (needs ../player + flutter)
 make down
 make up EXPOSURE=ingress-nginx && make e2e-ingress   # through a real ingress controller
 ```
@@ -130,8 +129,8 @@ Automatic, and the details matter before you touch `Chart.yaml`:
 - **Once a day, after the apps.** `release.yml` has no schedule of its own; it only runs on
   `workflow_dispatch`, and `.github/workflows/renovate.yml` dispatches it once a day (cron
   06:00 UTC, which GitHub starts hours late in practice). Before that, `renovate.yml` polls the
-  public `release.yml` runs of `ister-app/server` and `ister-app/player` until today's have
-  finished (up to 4h, then it goes ahead anyway), so a night on which both released yields one
+  public `release.yml` runs of `ister-app/server` and `ister-app/girens` until today's have
+  finished (up to 4h, then it goes ahead anyway; Girens releases on Mondays only), so a night on which both released yields one
   chart version, not two. A `changes` job in `release.yml` diffs `Chart.yaml`, `values.yaml`,
   `values.schema.json`, `templates/` and `doc/` against the previous tag and skips the whole
   workflow when nothing moved (`force=false`, what `renovate.yml` passes; the Actions-tab
@@ -151,7 +150,7 @@ Automatic, and the details matter before you touch `Chart.yaml`:
 - The bump level comes from the commit messages since the last tag: `feat!`/`BREAKING CHANGE` →
   major, `feat` → minor, everything else (including Renovate's `fix(deps):`) → patch. So commit
   messages are functional here, not decoration.
-- `server` and `player` have **independent version lines** in `values.yaml`; they do not move in
+- `server` and `girens` have **independent version lines** in `values.yaml`; they do not move in
   lockstep. `migrations` is the exception: it publishes the same semver as the server, so its
   `flyway.image.tag` is left **empty** and `ister.image` falls back to `.Chart.AppVersion` (which
   is `server.image.tag`). Renovate bumping the server therefore bumps migrations too — one source
@@ -159,13 +158,13 @@ Automatic, and the details matter before you touch `Chart.yaml`:
 - Renovate (`renovate.json`), not Dependabot — Dependabot's docker manager cannot tell two images
   in one `values.yaml` apart when they share a tag string (dependabot-core#6891).
 - Every release also ships `ister-chart-docs-<version>.zip`, built by `ci/build-docs.sh` from
-  `doc/admin/{en,nl}/` (the player repo's `doc/` layout). The values reference in each chapter is
+  `doc/admin/{en,nl}/` (the server repo's `doc/` layout). The values reference in each chapter is
   an **empty `VALUES:BEGIN`/`VALUES:END` marker pair in git** that the script fills from
   `values.yaml` at build time — never commit content between the markers, and never spell the
   literal markers out anywhere else in `doc/` (the script fills every pair it finds). `doc/` is
   `.helmignore`d, so it never ends up in the chart tgz; a `doc/**` change does trigger a release.
 
-`server` and `player` publish semver tags and are pinned independently in `values.yaml`;
+`server` and `girens` publish semver tags and are pinned independently in `values.yaml`;
 Renovate bumps each from there, and neither number belongs in prose that goes stale.
 `migrations` has no `tag` of its own — see the appVersion note above.
 

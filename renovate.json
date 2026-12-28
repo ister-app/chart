@@ -7,7 +7,7 @@
   ],
   "timezone": "Europe/Amsterdam",
   "description": [
-    "Run by .github/workflows/renovate.yml (self-hosted, once a day after the server and player releases, RENOVATE_TOKEN), not by the Mend GitHub App.",
+    "Run by .github/workflows/renovate.yml (self-hosted, once a day after the server and Girens releases, RENOVATE_TOKEN), not by the Mend GitHub App.",
     "No pull requests, no waiting: automergeType branch plus ignoreTests means an automerged bump is pushed as a renovate/* branch and fast-forwarded into main in the same run. Nothing tests the branch itself -- the release (release.yml) runs the full CI on main before it publishes, so a bad bump fails the release rather than ships. Third-party majors keep automerge:false and still open a PR; first-party (ghcr.io/ister-app) majors automerge too."
   ],
   "automergeType": "branch",
@@ -45,7 +45,7 @@
       "automerge": false
     },
     {
-      "description": "First-party ister images: every server or player release, majors included, becomes a chart release -- the chart pins them independently and the release e2e is the gate, so a first-party major that needs a chart change fails the release (and blocks the following ones) until the chart catches up. Each image gets its own branch and its own version line; server, player and migrations do not move in lockstep.",
+      "description": "First-party ister images: every server or Girens release, majors included, becomes a chart release -- the chart pins them independently and the release e2e is the gate, so a first-party major that needs a chart change fails the release (and blocks the following ones) until the chart catches up. Each image gets its own branch and its own version line; server, Girens and migrations do not move in lockstep.",
       "matchDatasources": [
         "docker"
       ],

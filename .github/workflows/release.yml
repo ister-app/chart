@@ -3,7 +3,7 @@ name: Release
 # Collect everything that landed on main since the previous tag: bump Chart.yaml, package,
 # push to ghcr as an OCI artifact, tag, and cut a GitHub Release with notes built from the
 # commits. No schedule of its own: renovate.yml dispatches this once a day, after it has
-# waited for the server and player releases and merged their bumps — so a night on which
+# waited for the server and Girens releases and merged their bumps — so a night on which
 # both released is one chart version, not two. A human can run it from the Actions tab as
 # well. Either way the full CI runs first.
 on:
@@ -140,7 +140,7 @@ jobs:
         run: ./ci/release-notes.sh "${{ steps.version.outputs.version }}" "${{ steps.version.outputs.prev }}"
 
       # doc/ with the values reference filled in from values.yaml; attached to the
-      # release below, mirroring the player repo's docs zip.
+      # release below, like the docs zips of the server and Girens.
       - name: Build the docs zip
         run: ./ci/build-docs.sh "${{ steps.version.outputs.version }}"
 

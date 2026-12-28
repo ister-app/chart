@@ -17,10 +17,10 @@ nodes:
       - hostPath: ./testdata
         containerPath: /testdata
         readOnly: true
-    # Published NodePorts for the player integration tests (ci/nodeports.yaml):
-    # the server on :8080 — the URL /.well-known/ister advertises — and the mock
-    # issuer on :18081. A published port survives the HLS load those tests put on
-    # it; a `kubectl port-forward` tunnel does not.
+    # Published NodePorts (ci/nodeports.yaml): the server on :8080 — the URL
+    # /.well-known/ister advertises — and the mock issuer on :18081, for the e2e and
+    # for a client on the host. A published port survives HLS load; a `kubectl
+    # port-forward` tunnel does not.
     extraPortMappings:
       - containerPort: 30080
         hostPort: 8080

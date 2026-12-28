@@ -1,7 +1,7 @@
 # Ister chart documentation
 
 This directory holds the administrator documentation for the ister Helm chart, laid out
-the same way as the player repo's `doc/`.
+the same way as the `doc/` of the server and Girens repos.
 
 ## Contents
 

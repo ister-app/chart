@@ -11,7 +11,7 @@ on:
   # release.yml runs these same jobs on the merged commit before it publishes anything,
   # so a chart can never be released on a red e2e.
   workflow_call:
-  # So the server/player repos can re-run this after publishing new :main images.
+  # So the server repo can re-run this after publishing new :main images.
   repository_dispatch:
     types: [images-published]
   schedule:

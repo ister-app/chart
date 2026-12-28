@@ -5,7 +5,7 @@ description: Install the Ister self-hosted media server on Kubernetes with Helm,
 # Installing ister with Helm
 
 This chapter explains how the ister Helm chart works and how to install it. The chart
-deploys the full ister media server: the API server, the web player, and — unless you
+deploys the full ister media server: the API server, the page of Girens for the browser, and — unless you
 bring your own — PostgreSQL, RabbitMQ and Typesense.
 
 ## What the chart deploys
@@ -13,7 +13,7 @@ bring your own — PostgreSQL, RabbitMQ and Typesense.
 | Component | What it is | Bundled by default? |
 |---|---|---|
 | server | The Spring Boot backend (`ghcr.io/ister-app/server`) | always |
-| website | The web player (`ghcr.io/ister-app/player`) | always |
+| website | [Girens](https://github.com/ister-app/girens) for the browser (`ghcr.io/ister-app/girens`) | always |
 | PostgreSQL | The database | yes (`database.mode: internal`) |
 | RabbitMQ | The message broker (official image, single node) | yes (`rabbitmq.enabled: true`) |
 | Typesense | The search engine | yes (`typesense.enabled: true`) |
@@ -167,7 +167,7 @@ only work where the server checks them at runtime.
 
 ## Exposing it: Ingress or Gateway API
 
-Both publish the player at `/` and the API at `server.contextPath` (default `/api`) on one
+Both publish Girens at `/` and the API at `server.contextPath` (default `/api`) on one
 hostname; pick one.
 
 - **Ingress** — `ingress.enabled: true` with `ingress.host`. `ingress.className` is empty
@@ -251,7 +251,7 @@ Where each component stands, measured on kind with `ipFamily: ipv4`, kind with
   RabbitMQ's management, Prometheus and Erlang-distribution listeners are IPv4-only, but
   nothing in this chart reaches them across the network: `rabbitmq-diagnostics` talks to
   the local node, and 127.0.0.1 exists in a pod on any cluster.
-- **The web player's nginx** listens dual-stack in the image the chart pins. If you
+- **The nginx that serves Girens** listens dual-stack in the image the chart pins. If you
   point `website.image` at one of your own that binds IPv4 only, its Service needs
 
   ```yaml
@@ -264,7 +264,7 @@ Where each component stands, measured on kind with `ipFamily: ipv4`, kind with
   on a dual-stack cluster, and on an IPv6-only cluster it cannot be reached at all. The
   API is unaffected either way. Its readiness probe runs over `127.0.0.1` inside the
   container, so such an image reports Ready even where its Service is dead — check the
-  Service, not the pod, if the player does not load.
+  Service, not the pod, if the page does not load.
 - **RabbitMQ's management port** (15672) rides along on the same Service as AMQP. The
   chart itself never reaches it across the network, so this only matters if *you* want
   to open the management UI or API through that Service on an IPv6-primary cluster: pin

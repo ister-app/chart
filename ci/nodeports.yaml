@@ -3,10 +3,9 @@
 # is the chart's server.service in ci/values-ci.yaml.
 #
 # Why not `kubectl port-forward`: the tunnel is a single SPDY stream through the
-# API server and it collapses under the HLS traffic the player tests generate — the
-# forward keeps running while requests start timing out ("error creating error
-# stream ... Timeout occurred"), which surfaced as the player hanging on a
-# GraphQL call and never starting playback.
+# API server and it collapses under HLS traffic — the forward keeps running while
+# requests start timing out ("error creating error stream ... Timeout occurred"),
+# which surfaced as a client hanging on a GraphQL call and never starting playback.
 apiVersion: v1
 kind: Service
 metadata:

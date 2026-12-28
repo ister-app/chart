@@ -1,6 +1,6 @@
 # Scenario: watching a movie is recorded.
 #
-# Mirrors what the player does: create a play queue for a movie, send the
+# Mirrors what a client does: create a play queue for a movie, send the
 # updatePlayQueue heartbeat with a playback position, and assert the movie shows up in
 # recentlyWatched.
 

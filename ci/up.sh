@@ -3,8 +3,8 @@
 # Brings up a complete test environment: media fixtures, a kind cluster with the
 # testdata mounted, the mock OIDC issuer, the podcast feed server and the chart itself.
 # Idempotent: generators skip existing files, the cluster is reused when it exists and
-# helm upgrades in place. Used by `make up` locally and by the player repo's
-# integration-e2e workflow; the chart repo's own CI does the same steps inline.
+# helm upgrades in place. Used by `make up` locally; the chart repo's own CI does the
+# same steps inline.
 #
 # Usage: ci/up.sh
 #   TESTDATA_DIR   — the testdata checkout (default: ../testdata next to this chart)
@@ -95,4 +95,4 @@ echo "==> Waiting for everything to be ready"
 kubectl wait -n "$NAMESPACE" --for=condition=Ready pod --all --timeout=10m
 kubectl get pods -n "$NAMESPACE"
 
-echo "==> Up. Run ci/e2e.sh for the API e2e, or ci/e2e/forward-for-player.sh for the player tests."
+echo "==> Up. Run ci/e2e.sh for the API e2e."
