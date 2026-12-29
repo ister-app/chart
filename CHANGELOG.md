@@ -1,5 +1,28 @@
 # Changelog
 
+## ister-chart v3.0.0
+
+| Component | Image | Version |
+|---|---|---|
+| server | `ghcr.io/ister-app/server` | 6.8.0 |
+| website | `ghcr.io/ister-app/girens` | 3.1.0 |
+| migrations | `ghcr.io/ister-app/migrations` | 6.8.0 |
+| database | `postgres` | 18.6 |
+| typesense | `docker.io/typesense/typesense` | 30.2 |
+| rabbitmq | `rabbitmq` | 4.4.2-management-alpine |
+
+### Breaking changes
+
+- feat(website)!: serve Girens instead of the former Ister player ([`5fbbfbe`](https://github.com/ister-app/chart/commit/5fbbfbe))
+
+### Install
+
+```sh
+helm install ister oci://ghcr.io/ister-app/charts/ister --version 3.0.0
+```
+
+**Full changelog**: https://github.com/ister-app/chart/compare/v2.3.3...v3.0.0
+
 ## ister-chart v2.3.3
 
 | Component | Image | Version |
